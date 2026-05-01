@@ -5,7 +5,11 @@ function love.load()
 	love.window.setTitle("Seaquest Lua - LÖVE")
 	love.window.setMode(800, 600)
 
-	meuSubmarino = Submarino:new(400, 300, 110)
+	-- Carrega as imagens
+	local submarinoSprite = love.graphics.newImage("resources/submarino_sprite.png")
+
+	-- Inicia o submarino
+	meuSubmarino = Submarino:new(400, 300, 110, submarinoSprite)
 end
 
 -- love.update: Executado a cada frame (dezenas de vezes por segundo)
@@ -17,6 +21,9 @@ end
 function love.draw()
 	-- Limpa a tela (Fundo do mar)
 	love.graphics.clear(0, 0.26, 0.66)
+
+	local fundo = love.graphics.newImage("resources/fundo.png")
+	love.graphics.draw(fundo, 0, 0, 0, 0.9)
 
 	-- Desenha a superfície da água
 	love.graphics.setColor(0.4, 0.8, 1)

@@ -4,8 +4,7 @@ Submarino.__index = Submarino
 
 -- constructor
 --  receives the initial position
-function Submarino:new(x, y, superficie)
-	local imagem = love.graphics.newImage("resources/submarino.png")
+function Submarino:new(x, y, superficie, imagem)
 	local instance = {
 		x = x,
 		y = y,
@@ -22,7 +21,7 @@ function Submarino:new(x, y, superficie)
 end
 
 function Submarino:update(dt)
-	local limiteDaAgua = self.superficie - 20
+	local limiteDaAgua = self.superficie - 70
 	if love.keyboard.isDown("up") and self.y > limiteDaAgua then
 		self.y = self.y - self.speed * dt
 	end
@@ -38,6 +37,7 @@ function Submarino:update(dt)
 end
 
 function Submarino:draw()
-	love.graphics.setColor(self.color[1], self.color[2], self.color[3])
-	love.graphics.rectangle("fill", self.x, self.y, self.width, self.height)
+	local angle = math.rad(0)
+	local scale = 0.21
+	love.graphics.draw(self.sprite, self.x, self.y, angle, scale)
 end
