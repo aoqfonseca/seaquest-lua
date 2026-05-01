@@ -7,9 +7,16 @@ function love.load()
 
 	-- Carrega as imagens
 	local submarinoSprite = love.graphics.newImage("resources/submarino_sprite.png")
+	fundo = love.graphics.newImage("resources/fundo.png")
 
 	-- Inicia o submarino
 	meuSubmarino = Submarino:new(400, 300, 110, submarinoSprite)
+end
+
+function love.keypressed(key)
+	if key == "space" then
+		meuSubmarino:atira()
+	end
 end
 
 -- love.update: Executado a cada frame (dezenas de vezes por segundo)
@@ -20,14 +27,14 @@ end
 
 function love.draw()
 	-- Limpa a tela (Fundo do mar)
-	love.graphics.clear(0, 0.26, 0.66)
+	love.graphics.clear(0, 0.26, 0.66, 0.4)
 
-	local fundo = love.graphics.newImage("resources/fundo.png")
 	love.graphics.draw(fundo, 0, 0, 0, 0.9)
 
 	-- Desenha a superfície da água
 	love.graphics.setColor(0.4, 0.8, 1)
 	love.graphics.rectangle("fill", 0, 0, love.graphics.getWidth(), 110)
+	love.graphics.setColor(1, 1, 1)
 
 	-- chama e desenha o submarino
 	meuSubmarino:draw()
