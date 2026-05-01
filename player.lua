@@ -96,7 +96,7 @@ function Submarino:new(x, y, c, imagem)
 		tanque = Tanque:new(100, 2, 3),
 		cenario = c,
 		torpedos = {},
-		coolDown = 10,
+		coolDown = 100,
 		tempoDisparo = 0,
 	}
 	setmetatable(instance, Submarino)
@@ -169,7 +169,12 @@ function Submarino:atira()
 		return
 	end
 
-	local torpedo = Torpedo:new(self.x - 10, self.y + 80)
+	if self.y <= self.cenario.superficie - 10 then
+		return
+	end
+
+	local tx = self.y + (self.sprite:getHeight() / 2) * 0.2
+	local torpedo = Torpedo:new(self.x - 10, tx)
 	table.insert(self.torpedos, torpedo)
 	self.tempoDisparo = 100
 end
