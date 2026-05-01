@@ -2,11 +2,11 @@
 Torpedo = {}
 Torpedo.__index = Torpedo
 
-function Torpedo:new(x, y, velocidade)
+function Torpedo:new(x, y)
 	local instance = {
 		x = x,
 		y = y,
-		velocidade = velocidade,
+		velocidade = 200,
 	}
 
 	setmetatable(instance, Torpedo)
@@ -53,7 +53,7 @@ function Tanque:gasta(dt)
 end
 
 function Tanque:alerta()
-	return self.estado <= self.capacidade / 2
+	return self.estado <= self.capacidade / 3
 end
 
 function Tanque:draw()
@@ -85,29 +85,32 @@ Submarino.__index = Submarino
 
 -- constructor
 --  receives the initial position
-function Submarino:new(x, y, superficie, imagem)
+function Submarino:new(x, y, c, imagem)
 	local instance = {
 		x = x,
 		y = y,
 		width = 60,
 		height = 30,
 		speed = 300,
-		superficie = superficie,
 		sprite = imagem,
-		velocidadeTorpedo = 500,
-		tanque = Tanque:new(100, 4, 3),
+		tanque = Tanque:new(100, 2, 3),
+		cenario = c,
 		torpedos = {},
+		coolDown = 10,
+		tempoDisparo = 0,
 	}
 	setmetatable(instance, Submarino)
 	return instance
 end
 
 function Submarino:update(dt)
-	local limiteDaAgua = self.superficie - 70
+	local limiteDaAgua = self.cenario.superficie - 20
+	local limiteFundo = self.sprite:getHeight() * 0.2
+
 	if love.keyboard.isDown("up") and self.y > limiteDaAgua then
 		self.y = self.y - self.speed * dt
 	end
-	if love.keyboard.isDown("down") and self.y < (love.graphics.getHeight() - self.height) then
+	if love.keyboard.isDown("down") and self.y < (love.graphics.getHeight() - limiteFundo) then
 		self.y = self.y + self.speed * dt
 	end
 	if love.keyboard.isDown("left") and self.x > 0 then
@@ -126,34 +129,47 @@ function Submarino:update(dt)
 	end
 
 	self:atualizaOxigenio(dt)
+	self:resfriaArmas(dt)
+end
+
+function Submarino:resfriaArmas(dt)
+	self.tempoDisparo = self.tempoDisparo - self.coolDown * dt
+	if self.tempoDisparo < 0 then
+		self.tempoDisparo = 0
+	end
 end
 
 function Submarino:atualizaOxigenio(dt)
-	if self.y <= self.superficie - 50 then
+	if self.y <= self.cenario.superficie - 10 then
 		self.tanque:recupera(dt)
 	else
 		self.tanque:gasta(dt)
+	end
+	if self.tanque:alerta() and self.y > self.superficie - 50 then
+		self.cenario:disparaAlerta()
+	else
+		self.cenario:desligaAlerta()
 	end
 end
 
 function Submarino:draw()
 	local angle = math.rad(0)
-	local scale = 0.21
+	local scale = 0.2
 	love.graphics.draw(self.sprite, self.x, self.y, angle, scale)
+
 	for i, t in ipairs(self.torpedos) do
 		t:draw()
 	end
-	self.tanque:draw()
 
-	if self.tanque:alerta() and self.y > self.superficie - 50 then
-		local tempo = love.timer.getTime()
-		local transparencia = math.abs(math.sin(tempo * 3)) * 0.63
-		love.graphics.setColor(1, 0, 0.83, transparencia)
-		love.graphics.rectangle("fill", 0, 0, love.graphics.getWidth(), love.graphics.getHeight())
-	end
+	self.tanque:draw()
 end
 
 function Submarino:atira()
-	local torpedo = Torpedo:new(self.x - 10, self.y + 80, self.velocidadeTorpedo)
+	if self.tempoDisparo > 0 then
+		return
+	end
+
+	local torpedo = Torpedo:new(self.x - 10, self.y + 80)
 	table.insert(self.torpedos, torpedo)
+	self.tempoDisparo = 100
 end
