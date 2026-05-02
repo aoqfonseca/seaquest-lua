@@ -2,10 +2,14 @@
 Torpedo = {}
 Torpedo.__index = Torpedo
 
-function Torpedo:new(x, y)
+-- constructor
+-- x,y initial position
+-- image torpedo
+function Torpedo:new(x, y, i)
 	local instance = {
 		x = x,
 		y = y,
+		image = i,
 		velocidade = 200,
 	}
 
@@ -18,9 +22,9 @@ function Torpedo:update(dt)
 end
 
 function Torpedo:draw()
-	love.graphics.setColor(1, 0.86, 0)
-	love.graphics.rectangle("fill", self.x, self.y, 21, 7)
-	love.graphics.setColor(1, 1, 1)
+	local angle = math.rad(180)
+	local scale = 0.3
+	love.graphics.draw(self.image, self.x, self.y, angle, scale)
 end
 
 -- Define Tanque
@@ -85,7 +89,9 @@ Submarino.__index = Submarino
 
 -- constructor
 --  receives the initial position
-function Submarino:new(x, y, c, imagem)
+--  sprite submarino image
+--  sprite torpedo image
+function Submarino:new(x, y, c, imagem, ip)
 	local instance = {
 		x = x,
 		y = y,
@@ -93,6 +99,7 @@ function Submarino:new(x, y, c, imagem)
 		height = 30,
 		speed = 300,
 		sprite = imagem,
+		spriteTorpedo = ip,
 		tanque = Tanque:new(100, 2, 3),
 		cenario = c,
 		torpedos = {},
@@ -145,7 +152,7 @@ function Submarino:atualizaOxigenio(dt)
 	else
 		self.tanque:gasta(dt)
 	end
-	if self.tanque:alerta() and self.y > self.superficie - 50 then
+	if self.tanque:alerta() and self.y > self.cenario.superficie - 50 then
 		self.cenario:disparaAlerta()
 	else
 		self.cenario:desligaAlerta()
@@ -173,8 +180,8 @@ function Submarino:atira()
 		return
 	end
 
-	local tx = self.y + (self.sprite:getHeight() / 2) * 0.2
-	local torpedo = Torpedo:new(self.x - 10, tx)
+	local tx = self.y + (self.sprite:getHeight() - 50) * 0.2
+	local torpedo = Torpedo:new(self.x + 20, tx, self.spriteTorpedo)
 	table.insert(self.torpedos, torpedo)
 	self.tempoDisparo = 100
 end
