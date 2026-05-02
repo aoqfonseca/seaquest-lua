@@ -40,11 +40,19 @@ function love.update(dt)
 	end
 	for i = #Inimigos, 1, -1 do
 		local m = Inimigos[i]
-		if m.x > love.graphics.getWidth() then
+		if m.x > love.graphics.getWidth() or m.estado == "morto" then
 			table.remove(Inimigos, i)
-		else
-			m:update(dt)
 		end
+
+		if m.estado == "vivo" then
+			for j = #MeuSubmarino.torpedos, 1, -1 do
+				local t = MeuSubmarino.torpedos[j]
+				if m:verificaSeFuiAtingido(t.x, t.y) then
+					table.remove(MeuSubmarino.torpedos, j)
+				end
+			end
+		end
+		m:update(dt)
 	end
 end
 
